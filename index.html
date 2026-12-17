@@ -759,12 +759,18 @@
       const hintId = btn.dataset.dodge;
       const sadId = btn.dataset.sad;
       const sadEl = sadId ? document.getElementById(sadId) : null;
+      let sadTimer = null;
 
+      // Phones never send "mouseleave", so the sad face also goes away by itself after a moment.
       function showSad() {
-        if (sadEl) sadEl.classList.add("show");
+        if (!sadEl) return;
+        sadEl.classList.add("show");
+        clearTimeout(sadTimer);
+        sadTimer = setTimeout(hideSad, 1200);
       }
 
       function hideSad() {
+        clearTimeout(sadTimer);
         if (sadEl) sadEl.classList.remove("show");
       }
 
@@ -828,6 +834,20 @@
     const sad8El = document.getElementById("sad8");
     const hint8El = document.getElementById("hint8");
     const hugRadio = document.getElementById("hugRadio");
+    let sad8Timer = null;
+
+    function hideSad8() {
+      clearTimeout(sad8Timer);
+      if (sad8El) sad8El.classList.remove("show");
+    }
+
+    // Picking Hug: no sad face and no "Bhaag gaya" line any more.
+    if (hugRadio) {
+      hugRadio.addEventListener("change", () => {
+        hideSad8();
+        if (hint8El) hint8El.textContent = "";
+      });
+    }
 
     document.querySelectorAll(".runaway-option").forEach((card) => {
       const radio = card.querySelector('input[type="radio"]');
@@ -835,7 +855,11 @@
       function runAway(e) {
         e.preventDefault();
         if (radio) radio.checked = false;
-        if (sad8El) sad8El.classList.add("show");
+        if (sad8El) {
+          sad8El.classList.add("show");
+          clearTimeout(sad8Timer);
+          sad8Timer = setTimeout(hideSad8, 1200);   // phones never send "mouseleave"
+        }
         const x = Math.floor(Math.random() * 150) - 75;
         const y = Math.floor(Math.random() * 44) - 22;
         card.style.transform = `translate(${x}px, ${y}px)`;
@@ -845,7 +869,7 @@
       }
 
       function leaveRunaway() {
-        if (sad8El) sad8El.classList.remove("show");
+        hideSad8();
       }
 
       card.addEventListener("mouseenter", runAway);
