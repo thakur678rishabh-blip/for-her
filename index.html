@@ -382,6 +382,121 @@
       font-weight: 600;
       color: #ffd6e7;
     }
+
+    /* Send the answers: shown after Submit (WhatsApp, copy, save as PDF) */
+    .send-box {
+      display: none;
+      margin-top: 18px;
+      padding: 18px 16px;
+      border-radius: 18px;
+      background: rgba(255, 107, 157, 0.1);
+      border: 1px solid rgba(255, 107, 157, 0.45);
+      animation: fadeSlide 0.4s ease;
+    }
+
+    .send-box.show {
+      display: block;
+    }
+
+    .send-box h3 {
+      font-family: "Cinzel", Georgia, serif;
+      color: var(--gold);
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+    }
+
+    .send-box p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .send-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .send-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-whatsapp {
+      background: linear-gradient(135deg, #3ddc84, #1fa855);
+      color: #06240f;
+      box-shadow: 0 8px 22px rgba(37, 211, 102, 0.28);
+    }
+
+    .btn-soft {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--gold-soft);
+    }
+
+    /* Save as PDF / Print: only the plan and the letter, dark text on white */
+    @media print {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      body {
+        background: #fff !important;
+        color: #000;
+        display: block;
+        padding: 0;
+      }
+
+      body::before {
+        display: none;
+      }
+
+      .scene {
+        background: #fff;
+        box-shadow: none;
+        border: none;
+        backdrop-filter: none;
+        max-width: none;
+        padding: 0;
+        color: #000;
+      }
+
+      .page:not(#page9),
+      #page9 .cinema-frame,
+      #page9 .btn-row,
+      #page9 .hint-msg,
+      .step-badge,
+      .send-box {
+        display: none !important;
+      }
+
+      h2,
+      .summary-label,
+      .love-letter h3,
+      .love-letter .sign-off {
+        color: #000;
+        text-shadow: none;
+      }
+
+      .summary-box,
+      .love-letter {
+        background: none;
+        border: 1px solid #bbb;
+        color: #000;
+      }
+    }
   </style>
 </head>
 <body>
@@ -586,7 +701,7 @@
       <div class="step-badge">Almost There ✨</div>
       <h2>Our Little Plan</h2>
       <div class="cinema-frame">
-        <img src="images/us8.PNG" alt="Memory 8" />
+        <img src="images/us8.jpg" alt="Memory 8" />
       </div>
       <div class="summary-box" id="summaryBox"></div>
       <div class="btn-row">
@@ -607,6 +722,17 @@
         </p>
         <p class="sign-off">Your Rishu baby 💕</p>
       </article>
+
+      <div class="send-box" id="sendBox">
+        <h3>Ab apne answers mujhe bhej do 💌</h3>
+        <p>WhatsApp pe bhej do, ya copy / PDF save karke forward kar do.</p>
+        <div class="send-actions">
+          <a class="send-btn btn-whatsapp" id="whatsappBtn" href="#" target="_blank" rel="noopener">Send on WhatsApp 💬</a>
+          <button type="button" class="send-btn btn-soft" onclick="copyAnswers()">Copy answers 📋</button>
+          <button type="button" class="send-btn btn-soft" onclick="window.print()">Save as PDF / Print 📄</button>
+        </div>
+        <div class="hint-msg" id="sendStatus"></div>
+      </div>
     </section>
   </main>
 
@@ -804,6 +930,51 @@
     function submitFinal() {
       document.getElementById("submitStatus").textContent = "Submitted with love ❤️";
       document.getElementById("loveLetter").classList.add("show");
+      // WhatsApp opens with all the answers typed in; she picks the chat and sends.
+      document.getElementById("whatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(answersText());
+      document.getElementById("sendBox").classList.add("show");
+    }
+
+    // All 7 answers as plain text (same labels as the summary), for WhatsApp and Copy.
+    function answersText() {
+      return [
+        "Our Little Plan ✨",
+        "1. How are u: " + answers.q1,
+        "2. Yaad aati hai: " + answers.q2,
+        "3. When date: " + answers.q3,
+        "4. Date option: " + answers.q4,
+        "5. Saved date: " + answers.q5,
+        "6. Chocolate: " + answers.q6,
+        "7. Gift: " + answers.q7
+      ].join("\n");
+    }
+
+    function copyAnswers() {
+      const text = answersText();
+      const status = document.getElementById("sendStatus");
+      const done = () => { status.textContent = "Copied! Ab WhatsApp ya kahin bhi paste karke bhej do 💕"; };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, done) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        done();
+      } catch (e) {
+        document.getElementById("sendStatus").textContent = "Copy nahi hua, screenshot le lo 😅";
+      }
+      document.body.removeChild(ta);
     }
 
     function escapeHtml(str) {
