@@ -383,6 +383,115 @@
       color: #ffd6e7;
     }
 
+    /* 7 hearts at the top that fill in as she answers */
+    .progress-hearts {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 0 12px;
+    }
+
+    .progress-hearts span {
+      font-size: 17px;
+      opacity: 0.3;
+      filter: grayscale(1);
+      transition: opacity 0.3s ease, filter 0.3s ease, transform 0.3s ease;
+    }
+
+    .progress-hearts span.on {
+      opacity: 1;
+      filter: none;
+      transform: scale(1.15);
+    }
+
+    /* Happy face on the photo after a good answer (the opposite of the sad face) */
+    .happy-popup {
+      position: absolute;
+      inset: 8px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(11, 16, 38, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.75);
+      transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .happy-popup.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .happy-emoji {
+      font-size: 92px;
+      line-height: 1;
+    }
+
+    .happy-caption {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--gold);
+      background: rgba(11, 16, 38, 0.72);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .date-note {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .countdown {
+      margin: 0 0 4px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(255, 107, 157, 0.18), rgba(246, 201, 120, 0.14));
+      border: 1px solid rgba(255, 107, 157, 0.45);
+      color: #ffd6e7;
+      font-weight: 700;
+      font-size: 15.5px;
+    }
+
+    .countdown:empty {
+      display: none;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.75;
+      cursor: default;
+      transform: none;
+    }
+
+    /* Hearts floating up the screen after Submit */
+    .heart-float {
+      position: fixed;
+      bottom: -48px;
+      z-index: 50;
+      pointer-events: none;
+      animation-name: floatUp;
+      animation-timing-function: ease-out;
+      animation-fill-mode: forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.8) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-112vh) scale(1.2) rotate(var(--spin, 0deg));
+        opacity: 0;
+      }
+    }
+
     /* Send the answers: shown after Submit (WhatsApp, copy, save as PDF) */
     .send-box {
       display: none;
@@ -478,8 +587,16 @@
       #page9 .btn-row,
       #page9 .hint-msg,
       .step-badge,
-      .send-box {
+      .send-box,
+      .progress-hearts,
+      .heart-float {
         display: none !important;
+      }
+
+      .countdown {
+        background: none;
+        border: 1px solid #bbb;
+        color: #000;
       }
 
       h2,
@@ -501,6 +618,9 @@
 </head>
 <body>
   <main class="scene">
+    <!-- 7 hearts that fill in as she answers (hidden on the welcome page) -->
+    <div class="progress-hearts" id="progressHearts" aria-label="Progress" style="display: none;"></div>
+
     <!-- Welcome / Intro Page -->
     <section class="page active" id="page1">
       <div class="step-badge">Welcome ✨</div>
@@ -627,6 +747,7 @@
       <div style="text-align: left; margin-bottom: 14px;">
         <label for="datePicker" class="summary-label">Choose a date on the calendar:</label>
         <input type="date" id="datePicker" />
+        <div class="date-note" id="dateNote"></div>
       </div>
       <div class="btn-row">
         <button type="button" class="btn-primary" onclick="submitQ5()">Next Question →</button>
@@ -703,6 +824,7 @@
       <div class="cinema-frame">
         <img src="images/us8.jpg" alt="Memory 8" />
       </div>
+      <div class="countdown" id="countdown"></div>
       <div class="summary-box" id="summaryBox"></div>
       <div class="btn-row">
         <button type="button" class="btn-primary" id="submitBtn" onclick="submitFinal()">Submit</button>
@@ -846,6 +968,7 @@
       hugRadio.addEventListener("change", () => {
         hideSad8();
         if (hint8El) hint8El.textContent = "";
+        popHappy("🤗", "Hug received!", 1800);
       });
     }
 
@@ -879,16 +1002,88 @@
     });
 
     function showPage(num) {
-      document.querySelectorAll(".sad-popup").forEach((el) => el.classList.remove("show"));
+      document.querySelectorAll(".sad-popup, .happy-popup").forEach((el) => el.classList.remove("show"));
       document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
       document.getElementById(`page${num}`).classList.add("active");
+      document.getElementById("progressHearts").style.display = num === 1 ? "none" : "flex";
+      updateProgress();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function goToPage(nextPage, key, value) {
-      answers[key] = value;
-      showPage(nextPage);
+    // 7 hearts at the top: one fills in for each question answered.
+    function updateProgress() {
+      const done = Object.values(answers).filter((v) => v !== "").length;
+      const box = document.getElementById("progressHearts");
+      box.innerHTML = "";
+      for (let i = 0; i < 7; i++) {
+        const h = document.createElement("span");
+        h.textContent = "❤️";
+        if (i < done) h.className = "on";
+        box.appendChild(h);
+      }
     }
+
+    // A happy face on the current photo (the opposite of the sad face).
+    let happyTimer = null;
+    function popHappy(emoji, caption, ms) {
+      const frame = document.querySelector(".page.active .cinema-frame");
+      if (!frame) return;
+      let el = frame.querySelector(".happy-popup");
+      if (!el) {
+        el = document.createElement("div");
+        el.className = "happy-popup";
+        frame.appendChild(el);
+      }
+      el.innerHTML = '<span class="happy-emoji"></span>' + (caption ? '<span class="happy-caption"></span>' : "");
+      el.querySelector(".happy-emoji").textContent = emoji;
+      if (caption) el.querySelector(".happy-caption").textContent = caption;
+      frame.querySelectorAll(".sad-popup").forEach((s) => s.classList.remove("show"));
+      el.classList.remove("show");
+      void el.offsetWidth;   // restart the pop animation
+      el.classList.add("show");
+      clearTimeout(happyTimer);
+      happyTimer = setTimeout(() => el.classList.remove("show"), ms || 1400);
+    }
+
+    // Questions 1-3: show the happy face for a moment, then go on.
+    let moving = false;
+    function goToPage(nextPage, key, value) {
+      if (moving) return;
+      moving = true;
+      answers[key] = value;
+      updateProgress();
+      popHappy("🥰");
+      setTimeout(() => {
+        moving = false;
+        showPage(nextPage);
+      }, 850);
+    }
+
+    // Question 5: only dates from today up to one month ahead.
+    function ymd(d) {
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function prettyDate(s) {
+      const [y, m, d] = s.split("-").map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let monthAhead = new Date(today.getFullYear(), today.getMonth() + 1, today.getDate());
+    if (monthAhead.getDate() !== today.getDate()) {
+      monthAhead = new Date(today.getFullYear(), today.getMonth() + 2, 0);   // e.g. 31 Jan -> 28/29 Feb
+    }
+    const minDate = ymd(today);
+    const maxDate = ymd(monthAhead);
+    const datePickerEl = document.getElementById("datePicker");
+    datePickerEl.min = minDate;
+    datePickerEl.max = maxDate;
+    document.getElementById("dateNote").textContent =
+      "Sirf ek mahine ke andar ki date: aaj se " + prettyDate(maxDate) + " tak 😉";
+
+    updateProgress();
 
     function submitQ4() {
       const selectedEl = document.querySelector('input[name="dateStyle"]:checked');
@@ -918,6 +1113,11 @@
         hint6.textContent = "Please pick a date from the calendar first!";
         return;
       }
+      // Some phones (iPhone) let any date be picked, so check it here too.
+      if (dateVal < minDate || dateVal > maxDate) {
+        hint6.textContent = "Ek mahine ke andar ki date chuno baby: aaj se " + prettyDate(maxDate) + " tak 😜";
+        return;
+      }
       answers.q5 = dateVal;
       hint6.textContent = "";
       showPage(7);
@@ -939,7 +1139,26 @@
       showPage(9);
     }
 
+    // "X din baaki" until the date she picked in Question 5.
+    function renderCountdown() {
+      const el = document.getElementById("countdown");
+      if (!answers.q5) {
+        el.textContent = "";
+        return;
+      }
+      const [y, m, d] = answers.q5.split("-").map(Number);
+      const days = Math.round((new Date(y, m - 1, d) - today) / 86400000);
+      if (days <= 0) {
+        el.textContent = "Aaj hi hamari date hai! 💃✨";
+      } else if (days === 1) {
+        el.textContent = "Kal hi hamari date hai! 💕";
+      } else {
+        el.textContent = "Hamari date mein sirf " + days + " din baaki hain 💕";
+      }
+    }
+
     function renderSummary() {
+      renderCountdown();
       document.getElementById("summaryBox").innerHTML = `
         <p><span class="summary-label">1. How are u:</span> ${escapeHtml(answers.q1)}</p>
         <p><span class="summary-label">2. Yaad aati hai:</span> ${escapeHtml(answers.q2)}</p>
@@ -951,12 +1170,37 @@
       `;
     }
 
+    let submitted = false;
     function submitFinal() {
+      if (submitted) return;
+      submitted = true;
+      document.getElementById("submitBtn").disabled = true;
       document.getElementById("submitStatus").textContent = "Submitted with love ❤️";
-      document.getElementById("loveLetter").classList.add("show");
       // WhatsApp opens with all the answers typed in; she picks the chat and sends.
       document.getElementById("whatsappBtn").href = "https://wa.me/?text=" + encodeURIComponent(answersText());
-      document.getElementById("sendBox").classList.add("show");
+      heartShower();
+      // The letter and the send box appear once the hearts are flying.
+      setTimeout(() => {
+        document.getElementById("loveLetter").classList.add("show");
+        document.getElementById("sendBox").classList.add("show");
+      }, 1500);
+    }
+
+    // Hearts floating up the whole screen for about 3 seconds.
+    function heartShower() {
+      const kinds = ["❤️", "💕", "💖", "💗", "💘", "✨"];
+      for (let i = 0; i < 36; i++) {
+        const h = document.createElement("span");
+        h.className = "heart-float";
+        h.textContent = kinds[i % kinds.length];
+        h.style.left = Math.random() * 96 + "vw";
+        h.style.fontSize = 18 + Math.random() * 22 + "px";
+        h.style.animationDuration = 2.2 + Math.random() * 1.6 + "s";
+        h.style.animationDelay = Math.random() * 0.9 + "s";
+        h.style.setProperty("--spin", Math.random() * 60 - 30 + "deg");
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 5000);
+      }
     }
 
     // All 7 answers as plain text (same labels as the summary), for WhatsApp and Copy.
