@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Little Starry Journey ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #0b1026;
+      --bg-mid: #1d1b4b;
+      --bg-glow: #5b2c6f;
+      --gold: #f6c978;
+      --gold-soft: rgba(246, 201, 120, 0.28);
+      --rose: #ff6b9d;
+      --card-bg: rgba(16, 20, 48, 0.82);
+      --text: #fdf8ff;
+      --muted: #d6c8eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(246, 201, 120, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(255, 107, 157, 0.16), transparent 40%),
+        linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-glow) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 12% 18%, #fff8dc 60%, transparent),
+        radial-gradient(2px 2px at 28% 72%, #f6c978 60%, transparent),
+        radial-gradient(1.5px 1.5px at 68% 15%, #ffffff 60%, transparent),
+        radial-gradient(2px 2px at 84% 64%, #ffd6e7 60%, transparent),
+        radial-gradient(1px 1px at 45% 88%, #f6c978 60%, transparent),
+        radial-gradient(1.5px 1.5px at 92% 30%, #ffffff 60%, transparent);
+      opacity: 0.75;
+      z-index: 0;
+    }
+
+    .scene {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 540px;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--gold-soft);
+      border-radius: 26px;
+      padding: 28px 22px 32px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        0 0 36px rgba(246, 201, 120, 0.12);
+      text-align: center;
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(246, 201, 120, 0.12);
+      border: 1px solid var(--gold-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1, h2 {
+      font-family: "Cinzel", Georgia, serif;
+      color: var(--gold);
+      margin: 0 0 16px;
+      line-height: 1.3;
+      font-size: clamp(1.3rem, 4.5vw, 1.75rem);
+      text-shadow: 0 2px 18px rgba(246, 201, 120, 0.25);
+    }
+
+    .intro-note {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(246, 201, 120, 0.26);
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin: 14px 0 18px;
+      line-height: 1.65;
+      font-size: 14.2px;
+      color: var(--text);
+    }
+
+    .intro-note p {
+      margin: 0 0 10px;
+    }
+
+    .intro-note p:last-child {
+      margin-bottom: 0;
+    }
+
+    .contact-line {
+      color: var(--gold);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .cinema-frame {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 4 / 5;
+      margin: 0 auto 20px;
+      padding: 8px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(246, 201, 120, 0.65), rgba(255, 107, 157, 0.45));
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+    }
+
+    .cinema-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 14px;
+      display: block;
+    }
+
+    .sad-popup {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 92px;
+      background: rgba(11, 16, 38, 0.45);
+      border-radius: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.75);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .sad-popup.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Laughing photo popup on Question 4 selection */
+    .laugh-popup {
+      position: absolute;
+      inset: 8px;
+      border-radius: 14px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.85);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .laugh-popup.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .laugh-popup img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .laugh-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: linear-gradient(transparent, rgba(11, 16, 38, 0.9));
+      color: var(--gold);
+    }
+
+    .page {
+      display: none;
+      animation: fadeSlide 0.35s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0 18px;
+      text-align: left;
+    }
+
+    .option-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(246, 201, 120, 0.22);
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+      font-size: 15px;
+    }
+
+    .option-card:hover {
+      border-color: var(--gold);
+      background: rgba(246, 201, 120, 0.14);
+    }
+
+    .option-card.runaway-option,
+    .option-card.runaway-date {
+      position: relative;
+      z-index: 2;
+    }
+
+    .option-card input[type="radio"] {
+      accent-color: var(--gold);
+      width: 17px;
+      height: 17px;
+    }
+
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(246, 201, 120, 0.4);
+      background: rgba(10, 14, 34, 0.85);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      margin-top: 8px;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(246, 201, 120, 0.18);
+    }
+
+    #otherTextWrap {
+      display: none;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .btn-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 70px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f6c978, #e89b5a);
+      color: #161029;
+      box-shadow: 0 8px 22px rgba(246, 201, 120, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-no {
+      background: rgba(255, 107, 157, 0.2);
+      color: #ffd6e7;
+      border: 1px solid rgba(255, 107, 157, 0.55);
+      position: relative;
+    }
+
+    .hint-msg {
+      min-height: 22px;
+      font-size: 13.5px;
+      color: #ffd6e7;
+      margin-top: 6px;
+    }
+
+    .summary-box {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--gold-soft);
+      border-radius: 16px;
+      padding: 16px;
+      margin: 16px 0 18px;
+      line-height: 1.65;
+      font-size: 14.5px;
+    }
+
+    .summary-box p {
+      margin: 6px 0;
+    }
+
+    .summary-label {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .love-letter {
+      display: none;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(246, 201, 120, 0.42);
+      border-radius: 18px;
+      padding: 20px 18px;
+      margin-top: 18px;
+      line-height: 1.75;
+      font-size: 14.5px;
+      color: #fdf8ff;
+      animation: fadeSlide 0.4s ease;
+    }
+
+    .love-letter.show {
+      display: block;
+    }
+
+    .love-letter h3 {
+      font-family: "Cinzel", Georgia, serif;
+      color: var(--gold);
+      margin: 0 0 12px;
+      font-size: 1.2rem;
+    }
+
+    .love-letter p {
+      margin: 0 0 12px;
+    }
+
+    .love-letter .sign-off {
+      margin-top: 14px;
+      margin-bottom: 0;
+      font-weight: 600;
+      color: #ffd6e7;
+    }
+  </style>
+</head>
+<body>
+  <main class="scene">
+    <!-- Welcome / Intro Page -->
+    <section class="page active" id="page1">
+      <div class="step-badge">Welcome ✨</div>
+      <h1>Hi Riyu baby, option acche se chunna kafi kuch h chunne ko apke liye</h1>
+      <div class="cinema-frame">
+        <img src="images/us1.JPG" alt="Our Memory" />
+      </div>
+      <div class="intro-note">
+        <p>
+          Aur yeh bilkul mat sochna ki copy kiya hai baby—tera babu software developer hai, tuze pta h maine khud bnaya hai!
+        </p>
+        <p>
+          Aur bhagwan ji se kehna meri company mera bhala karde—ab kaam ki tareef money mein chahiye, shabdon mein nahi! 😄
+        </p>
+        <p class="contact-line">
+          You can contact if you face any problem — Mob. No. 94108151312 or Email: rishabh.arya@niletechnologies.com
+        </p>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" onclick="showPage(2)">Start Journey →</button>
+      </div>
+    </section>
+
+    <!-- Question 1 -->
+    <section class="page" id="page2">
+      <div class="step-badge">Question 1 of 7</div>
+      <h1>Hi baby how are u</h1>
+      <div class="cinema-frame">
+        <img src="images/us1.JPG" alt="Memory 1" />
+        <div class="sad-popup" id="sad2">😢</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" onclick="goToPage(3, 'q1', 'I am good, baby! ❤️')">I'm good! ❤️</button>
+        <button type="button" class="btn-primary" onclick="goToPage(3, 'q1', 'Missing you ✨')">Missing you ✨</button>
+        <button type="button" class="btn-no" data-dodge="hint2" data-sad="sad2">No / Bad</button>
+      </div>
+      <div class="hint-msg" id="hint2"></div>
+    </section>
+
+    <!-- Question 2 -->
+    <section class="page" id="page3">
+      <div class="step-badge">Question 2 of 7</div>
+      <h1>yd nhi ati kya meri tuze</h1>
+      <div class="cinema-frame">
+        <img src="images/us2.jpg" alt="Memory 2" />
+        <div class="sad-popup" id="sad3">🥺</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" onclick="goToPage(4, 'q2', 'Bahut yaad aati hai 💕')">Bahut yaad aati hai 💕</button>
+        <button type="button" class="btn-no" data-dodge="hint3" data-sad="sad3">Bilkul nahi 😜</button>
+      </div>
+      <div class="hint-msg" id="hint3"></div>
+    </section>
+
+    <!-- Question 3 -->
+    <section class="page" id="page4">
+      <div class="step-badge">Question 3 of 7</div>
+      <h1>when we will go on a date</h1>
+      <div class="cinema-frame">
+        <img src="images/us3.jpeg" alt="Memory 3" />
+        <div class="sad-popup" id="sad4">😔</div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" onclick="goToPage(5, 'q3', 'Soon! Let’s plan it ✨')">Soon! Let’s plan it ✨</button>
+        <button type="button" class="btn-primary" onclick="goToPage(5, 'q3', 'This weekend 🌙')">This weekend 🌙</button>
+        <button type="button" class="btn-no" data-dodge="hint4" data-sad="sad4">Never 🙈</button>
+      </div>
+      <div class="hint-msg" id="hint4"></div>
+    </section>
+
+    <!-- Question 4 -->
+    <section class="page" id="page5">
+      <div class="step-badge">Question 4 of 7</div>
+      <h1>Pick our date style</h1>
+      <div class="cinema-frame">
+        <img src="images/us4.jpeg" alt="Memory 4" />
+        <div class="laugh-popup" id="laughPopup">
+          <img src="images/us10.jpeg" alt="Laughing photo" />
+          <div class="laugh-caption">Hehe, good choice baby! 😂❤️</div>
+        </div>
+      </div>
+
+      <div class="options-list">
+        <label class="option-card runaway-date">
+          <input type="radio" name="dateStyle" value="(a) Cafe date" />
+          <span>(a) Cafe date</span>
+        </label>
+        <label class="option-card runaway-date">
+          <input type="radio" name="dateStyle" value="(b) Movie date" />
+          <span>(b) Movie date</span>
+        </label>
+        <label class="option-card valid-date-option">
+          <input type="radio" name="dateStyle" value="(c) Street food date" />
+          <span>(c) Street food date</span>
+        </label>
+        <label class="option-card valid-date-option">
+          <input type="radio" name="dateStyle" value="(d) College date" />
+          <span>(d) College date</span>
+        </label>
+        <label class="option-card valid-date-option">
+          <input type="radio" name="dateStyle" value="other" id="otherRadio" />
+          <span>(e) Others</span>
+        </label>
+      </div>
+
+      <div id="otherTextWrap">
+        <label for="otherInput" class="summary-label">Write your own idea:</label>
+        <input type="text" id="otherInput" placeholder="Type your date idea here..." />
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-primary" onclick="submitQ4()">Next Question →</button>
+      </div>
+      <div class="hint-msg" id="hint5"></div>
+    </section>
+
+    <!-- Question 5 -->
+    <section class="page" id="page6">
+      <div class="step-badge">Question 5 of 7</div>
+      <h1>Save the date</h1>
+      <div class="cinema-frame">
+        <img src="images/us5.jpeg" alt="Memory 5" />
+      </div>
+      <div style="text-align: left; margin-bottom: 14px;">
+        <label for="datePicker" class="summary-label">Choose a date on the calendar:</label>
+        <input type="date" id="datePicker" />
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" onclick="submitQ5()">Next Question →</button>
+      </div>
+      <div class="hint-msg" id="hint6"></div>
+    </section>
+
+    <!-- Question 6: Chocolate -->
+    <section class="page" id="page7">
+      <div class="step-badge">Question 6 of 7</div>
+      <h1>What type of chocolate u want?</h1>
+      <div class="cinema-frame">
+        <img src="images/us6.JPG" alt="Memory 6" />
+      </div>
+      <div class="options-list">
+        <label class="option-card">
+          <input type="radio" name="chocolate" value="(a) Crispello" checked />
+          <span>(a) Crispello</span>
+        </label>
+        <label class="option-card">
+          <input type="radio" name="chocolate" value="(b) Oreo" />
+          <span>(b) Oreo</span>
+        </label>
+        <label class="option-card">
+          <input type="radio" name="chocolate" value="(c) KitKat" />
+          <span>(c) KitKat</span>
+        </label>
+        <label class="option-card">
+          <input type="radio" name="chocolate" value="(d) Silk" />
+          <span>(d) Silk</span>
+        </label>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" onclick="submitQ6()">Next Question →</button>
+      </div>
+    </section>
+
+    <!-- Question 7: Gift -->
+    <section class="page" id="page8">
+      <div class="step-badge">Question 7 of 7</div>
+      <h1>Gift kya legi?</h1>
+      <div class="cinema-frame">
+        <img src="images/us7.jpeg" alt="Memory 7" />
+        <div class="sad-popup" id="sad8">🥺</div>
+      </div>
+      <div class="options-list" id="giftOptions">
+        <label class="option-card runaway-option">
+          <input type="radio" name="gift" value="(a) Dryer" />
+          <span>(a) Dryer</span>
+        </label>
+        <label class="option-card runaway-option">
+          <input type="radio" name="gift" value="(b) Body care" />
+          <span>(b) Body care</span>
+        </label>
+        <label class="option-card" id="hugCard">
+          <input type="radio" name="gift" value="(c) Hug" id="hugRadio" />
+          <span>(c) Hug</span>
+        </label>
+        <label class="option-card runaway-option">
+          <input type="radio" name="gift" value="(d) Special teddy" />
+          <span>(d) Special teddy</span>
+        </label>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" onclick="submitQ7()">Next →</button>
+      </div>
+      <div class="hint-msg" id="hint8"></div>
+    </section>
+
+    <!-- Final Summary & Message Screen -->
+    <section class="page" id="page9">
+      <div class="step-badge">Almost There ✨</div>
+      <h2>Our Little Plan</h2>
+      <div class="cinema-frame">
+        <img src="images/us8.PNG" alt="Memory 8" />
+      </div>
+      <div class="summary-box" id="summaryBox"></div>
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="submitBtn" onclick="submitFinal()">Submit</button>
+      </div>
+      <div class="hint-msg" id="submitStatus"></div>
+
+      <article class="love-letter" id="loveLetter">
+        <h3>For My Riya ❤️</h3>
+        <p>
+          Hi Riya, I love you as always—to infinity. You are such a sweet, good girl, baby, and I know how sensitive and pure-hearted you are. I miss you so much—our evening walks after college, watching matches together at GBU, visiting the tapri, fruit chaat, Nimbus, Jagat, Venice, Kasna, our Dhanshree date, the days when I used to go to the gym, riding around on the scooty, going to classes, video calls, trips, and picking you up from and dropping you at the metro.
+        </p>
+        <p>
+          There are so many little things I could never fit on one page. My college life became so much better because you came into it. Through every up and down, every fight, we have always understood things, fixed them, stood up for each other, and known right from wrong together.
+        </p>
+        <p>
+          How could I ever sum up 3 to 3.5 years of journey on a single webpage? I want our journey to keep going for as long as we breathe, baby. We have dreamed of a future together, and side by side we will build something meaningful—just stay with me always. I will never do anything wrong by you again. I love you soooooooooooooooooooo muchhhhhhh, babu.
+        </p>
+        <p class="sign-off">Your Rishu baby 💕</p>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const answers = {
+      q1: "",
+      q2: "",
+      q3: "",
+      q4: "",
+      q5: "",
+      q6: "",
+      q7: ""
+    };
+
+    const dodgeTexts = [
+      "Nice try! That button ran away 😜",
+      "Nope, not allowed here ✨",
+      "Catch me if you can! 🌙",
+      "Error 404: Option not found 💕"
+    ];
+    let dodgeCounter = 0;
+
+    document.querySelectorAll(".btn-no").forEach((btn) => {
+      const hintId = btn.dataset.dodge;
+      const sadId = btn.dataset.sad;
+      const sadEl = sadId ? document.getElementById(sadId) : null;
+
+      function showSad() {
+        if (sadEl) sadEl.classList.add("show");
+      }
+
+      function hideSad() {
+        if (sadEl) sadEl.classList.remove("show");
+      }
+
+      function evade(e) {
+        if (e.type === "touchstart") e.preventDefault();
+        showSad();
+        const x = Math.floor(Math.random() * 190) - 95;
+        const y = Math.floor(Math.random() * 70) - 35;
+        btn.style.transform = `translate(${x}px, ${y}px)`;
+        const hintEl = document.getElementById(hintId);
+        if (hintEl) {
+          hintEl.textContent = dodgeTexts[dodgeCounter % dodgeTexts.length];
+        }
+        dodgeCounter += 1;
+      }
+
+      btn.addEventListener("mouseenter", evade);
+      btn.addEventListener("mouseleave", hideSad);
+      btn.addEventListener("touchstart", evade, { passive: false });
+      btn.addEventListener("click", evade);
+    });
+
+    // Question 4: Block Cafe & Movie date (runaway) and show us10 laughing photo on valid choice
+    const hint5El = document.getElementById("hint5");
+    const laughPopup = document.getElementById("laughPopup");
+    const otherRadio = document.getElementById("otherRadio");
+    const otherTextWrap = document.getElementById("otherTextWrap");
+
+    document.querySelectorAll(".runaway-date").forEach((card) => {
+      const radio = card.querySelector('input[type="radio"]');
+
+      function runAwayDate(e) {
+        e.preventDefault();
+        if (radio) radio.checked = false;
+        const x = Math.floor(Math.random() * 150) - 75;
+        const y = Math.floor(Math.random() * 44) - 22;
+        card.style.transform = `translate(${x}px, ${y}px)`;
+        if (hint5El) {
+          hint5El.textContent = "Cafe & Movie nahi chalega! Street food, College ya Others chuno 😜";
+        }
+      }
+
+      card.addEventListener("mouseenter", runAwayDate);
+      card.addEventListener("touchstart", runAwayDate, { passive: false });
+      card.addEventListener("click", runAwayDate);
+    });
+
+    document.querySelectorAll('input[name="dateStyle"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        otherTextWrap.style.display = otherRadio.checked ? "block" : "none";
+        if (laughPopup && radio.checked) {
+          laughPopup.classList.add("show");
+        }
+        if (hint5El) {
+          hint5El.textContent = "";
+        }
+      });
+    });
+
+    // Question 7: Runaway gift options except "(c) Hug"
+    const sad8El = document.getElementById("sad8");
+    const hint8El = document.getElementById("hint8");
+    const hugRadio = document.getElementById("hugRadio");
+
+    document.querySelectorAll(".runaway-option").forEach((card) => {
+      const radio = card.querySelector('input[type="radio"]');
+
+      function runAway(e) {
+        e.preventDefault();
+        if (radio) radio.checked = false;
+        if (sad8El) sad8El.classList.add("show");
+        const x = Math.floor(Math.random() * 150) - 75;
+        const y = Math.floor(Math.random() * 44) - 22;
+        card.style.transform = `translate(${x}px, ${y}px)`;
+        if (hint8El) {
+          hint8El.textContent = "Bhaag gaya! Khud (c) Hug choose karo 🤗";
+        }
+      }
+
+      function leaveRunaway() {
+        if (sad8El) sad8El.classList.remove("show");
+      }
+
+      card.addEventListener("mouseenter", runAway);
+      card.addEventListener("mouseleave", leaveRunaway);
+      card.addEventListener("touchstart", runAway, { passive: false });
+      card.addEventListener("click", runAway);
+    });
+
+    function showPage(num) {
+      document.querySelectorAll(".sad-popup").forEach((el) => el.classList.remove("show"));
+      document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+      document.getElementById(`page${num}`).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goToPage(nextPage, key, value) {
+      answers[key] = value;
+      showPage(nextPage);
+    }
+
+    function submitQ4() {
+      const selectedEl = document.querySelector('input[name="dateStyle"]:checked');
+      if (!selectedEl) {
+        hint5El.textContent = "Pehle Street food, College ya Others mein se koi option choose karo!";
+        return;
+      }
+      const selected = selectedEl.value;
+      if (selected === "other") {
+        const customText = document.getElementById("otherInput").value.trim();
+        if (!customText) {
+          hint5El.textContent = "Please write your custom date idea first!";
+          return;
+        }
+        answers.q4 = `(e) Others — ${customText}`;
+      } else {
+        answers.q4 = selected;
+      }
+      hint5El.textContent = "";
+      showPage(6);
+    }
+
+    function submitQ5() {
+      const dateVal = document.getElementById("datePicker").value;
+      const hint6 = document.getElementById("hint6");
+      if (!dateVal) {
+        hint6.textContent = "Please pick a date from the calendar first!";
+        return;
+      }
+      answers.q5 = dateVal;
+      hint6.textContent = "";
+      showPage(7);
+    }
+
+    function submitQ6() {
+      answers.q6 = document.querySelector('input[name="chocolate"]:checked').value;
+      showPage(8);
+    }
+
+    function submitQ7() {
+      if (!hugRadio || !hugRadio.checked) {
+        hint8El.textContent = "Pehle (c) Hug choose karo! Baaki options toh bhag rahe hain 🤗";
+        return;
+      }
+      hint8El.textContent = "";
+      answers.q7 = "(c) Hug";
+      renderSummary();
+      showPage(9);
+    }
+
+    function renderSummary() {
+      document.getElementById("summaryBox").innerHTML = `
+        <p><span class="summary-label">1. How are u:</span> ${escapeHtml(answers.q1)}</p>
+        <p><span class="summary-label">2. Yaad aati hai:</span> ${escapeHtml(answers.q2)}</p>
+        <p><span class="summary-label">3. When date:</span> ${escapeHtml(answers.q3)}</p>
+        <p><span class="summary-label">4. Date option:</span> ${escapeHtml(answers.q4)}</p>
+        <p><span class="summary-label">5. Saved date:</span> ${escapeHtml(answers.q5)}</p>
+        <p><span class="summary-label">6. Chocolate:</span> ${escapeHtml(answers.q6)}</p>
+        <p><span class="summary-label">7. Gift:</span> ${escapeHtml(answers.q7)}</p>
+      `;
+    }
+
+    function submitFinal() {
+      document.getElementById("submitStatus").textContent = "Submitted with love ❤️";
+      document.getElementById("loveLetter").classList.add("show");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
